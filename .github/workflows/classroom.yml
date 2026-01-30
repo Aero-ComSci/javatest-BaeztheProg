@@ -1,0 +1,33 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: check1
+      id: check1
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: check1
+        setup-command: cat <<EOF > build.gradle plugins { id 'java' } repositories
+          { mavenCentral() } sourceSets {     main { java { srcDirs = ['.'] } }     test
+          { java { srcDirs = ['.'] } } } dependencies { testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+          } test { useJUnitPlatform() } EOF
+        command: gradle test
+        timeout: 10
+        max-score: 1
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        CHECK1_RESULTS: "${{steps.check1.outputs.result}}"
+      with:
+        runners: check1
